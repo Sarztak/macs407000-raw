@@ -1,0 +1,1107 @@
+```{r}
+library(tidyverse)
+library(janitor)
+library(skimr)
+library(usethis)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/master/hate-crimes/hate_crimes.csv"
+hate_crimes <- read_csv(url) |>
+    clean_names()
+skim_without_charts(hate_crimes)
+```
+
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/airline-safety/airline-safety.csv"
+
+airline_safety <- read_csv(url) |> clean_names()
+
+skim_without_charts(airline_safety)
+```
+
+```{r}
+statepay.raw <- read.table("data-raw/sm.data.62.Construction.Current", header = TRUE, sep = "\t", stringsAsFactors = FALSE, strip.white = TRUE)
+
+
+# Add series info
+series <- read.table("data-raw/sm.series",sep = "\t",header=TRUE,strip.white=TRUE)
+
+state <- read.csv("data-raw/payroll-states.csv",header=TRUE,strip.white=TRUE)
+series <- merge(series,state,by="state_code")
+
+# Add industry info
+industry <- read.table("data-raw/sm.industry", sep="\t", header=TRUE, strip.white=TRUE)
+
+# Add industry info
+industry <- read.table("data-raw/sm.industry", sep="\t", header=TRUE, strip.white=TRUE)
+
+series <- merge(series,industry,by="industry_code")
+
+statepay <- merge(statepay.raw,series,by="series_id")
+
+# Take out heavy construction industry data (which is coded 20237000)
+heavyIndCodes <- c(20237000, 20237100, 20237200, 20237300, 20237900)
+statepay.heavy <- statepay[grep(heavyIndCodes[1], statepay$industry_code),]
+
+# Clean state data
+statepay.NSA <- subset(statepay.heavy,!period=="M13")
+statepay.NSA <- subset(statepay.NSA, area_code==0)
+statepay.NSA$date <- as.Date(paste(statepay.NSA$year,statepay.NSA$period,"01",sep="-"),"%Y-M%m-%d")
+statepay.NSA <- subset(statepay.NSA,select=c("series_id","date","state_name","value"))
+
+# Convert to time series
+require(reshape2)
+statepay.NSA.t <- dcast(statepay.NSA, date ~ state_name,value.var="value") #  ,fun.aggregate=mean)
+write.csv(statepay.NSA.t,file = "data-raw/statepayrolls.csv", row.names = FALSE)
+infrastructure_jobs <- read_csv("data-raw/statepayrolls.csv")
+usethis::use_data(infrastructure_jobs, overwrite = TRUE)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/district-urbanization-index-2022/urbanization-index-2022.csv"
+urbanization_index_2022 <- read_csv(url)
+skim_without_charts(urban_index)
+use_data(urbanization_index_2022, overwrite = T)
+```
+
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/election-deniers/fivethirtyeight_election_deniers.csv"
+election_deniers_2022 <- read_csv(url) |> clean_names()
+skim_without_charts(election_deniers_2022)
+use_data(election_deniers_2022, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/impeachment-polls/impeachment_polls.csv"
+impeachment_polls <- read_csv(url) |> clean_names()
+skim_without_charts(impeachment_polls)
+use_data(impeachment_polls, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/sports-political-donations/sports-political-donations.csv"
+sports_political_donations <- read_csv(url) |> clean_names()
+skim_without_charts(sports_political_donations)
+use_data(sports_political_donations, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/urbanization-index/urbanization-state.csv"
+urbanization_index_state <- read_csv(url)
+skim_without_charts(urbanization_index_state)
+use_data(urbanization_index_state, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/voter-registration/new-voter-registrations.csv"
+voter_registration <- read_csv(url) |> 
+    clean_names()
+skim_without_charts(voter_registration)
+use_data(voter_registration, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/redlining/metro-grades.csv"
+redlining_metro_grades <- read_csv(url) |> clean_names()
+skim_without_charts(redlining_metro_grades)
+use_data(redlining_metro_grades, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/redlining/zone-block-matches.csv"
+redlining_zone_blocks <- read_csv(url) |> clean_names()
+skim_without_charts(redlining_zone_blocks)
+use_data(redlining_zone_blocks, overwrite = TRUE)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/college-majors/recent-grads.csv"
+recent_grads <- read_csv(url) |> clean_names()
+skim_without_charts(recent_grads)
+use_data(recent_grads, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/college-majors/all-ages.csv"
+all_ages <- read_csv(url) |> clean_names()
+skim_without_charts(all_ages)
+use_data(all_ages, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/college-majors/women-stem.csv"
+women_stem <- read_csv(url) |> clean_names()
+skim_without_charts(women_stem)
+use_data(women_stem, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/college-majors/majors-list.csv"
+majors_list <- read_csv(url) |> clean_names()
+skim_without_charts(majors_list)
+use_data(majors_list, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/drug-use-by-age/drug-use-by-age.csv"
+drug_use_by_age <- read_csv(url) |> clean_names()
+skim_without_charts(drug_use_by_age)
+use_data(drug_use_by_age, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/comma-survey/comma-survey.csv"
+comma_raw <- read_csv(url) |> 
+  clean_names()
+comma_survey <- comma_raw |> 
+  rename(
+    more_grammar_correct = in_your_opinion_which_sentence_is_more_gramatically_correct,
+    heard_oxford_comma = prior_to_reading_about_it_above_had_you_heard_of_the_serial_or_oxford_comma,
+    care_oxford_comma = how_much_if_at_all_do_you_care_about_the_use_or_lack_thereof_of_the_serial_or_oxford_comma_in_grammar,
+    write_with_oxford_comma = how_would_you_write_the_following_sentence,
+    considered_data_grammar = when_faced_with_using_the_word_data_have_you_ever_spent_time_considering_if_the_word_was_a_singular_or_plural_noun,
+    care_data_grammar = how_much_if_at_all_do_you_care_about_the_debate_over_the_use_of_the_word_data_as_a_singluar_or_plural_noun,
+    importance_proper_grammar = in_your_opinion_how_important_or_unimportant_is_proper_use_of_grammar,
+    gender = gender,
+    age = age,
+    household_income = household_income,
+    education = education,
+    census_region = location_census_region
+  )
+
+skim_without_charts(comma_survey)
+use_data(comma_survey, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/flying-etiquette-survey/flying-etiquette.csv"
+# Load required libraries
+library(readr)
+library(dplyr)
+library(janitor)
+
+# Read in the raw dataset
+etiquette_raw <- read_csv(url) |> 
+  clean_names()
+
+# Rename columns for clarity
+flying_etiquette_survey <- etiquette_raw |> 
+  rename(
+    travels_frequently = how_often_do_you_travel_by_plane,
+    recline_seat = do_you_ever_recline_your_seat_when_you_fly,
+    height = how_tall_are_you,
+    has_children_under_18 = do_you_have_any_children_under_18,
+    armrest_three_seats = in_a_row_of_three_seats_who_should_get_to_use_the_two_arm_rests,
+    armrest_two_seats = in_a_row_of_two_seats_who_should_get_to_use_the_middle_arm_rest,
+    window_shade_control = who_should_have_control_over_the_window_shade,
+    rude_to_switch_unsold_seat = is_itrude_to_move_to_an_unsold_seat_on_a_plane,
+    rude_to_talk_to_stranger = generally_speaking_is_it_rude_to_say_more_than_a_few_words_tothe_stranger_sitting_next_to_you_on_a_plane,
+    acceptable_get_up_frequency = on_a_6_hour_flight_from_nyc_to_la_how_many_times_is_it_acceptable_to_get_up_if_youre_not_in_an_aisle_seat,
+    obligation_when_reclining = under_normal_circumstances_does_a_person_who_reclines_their_seat_during_a_flight_have_any_obligation_to_the_person_sitting_behind_them,
+    rude_to_recline_seat = is_itrude_to_recline_your_seat_on_a_plane,
+    ban_reclining_seats = given_the_opportunity_would_you_eliminate_the_possibility_of_reclining_seats_on_planes_entirely,
+    rude_switch_seat_friends = is_it_rude_to_ask_someone_to_switch_seats_with_you_in_order_to_be_closer_to_friends,
+    rude_switch_seat_family = is_itrude_to_ask_someone_to_switch_seats_with_you_in_order_to_be_closer_to_family,
+    rude_to_wake_bathroom = is_it_rude_to_wake_a_passenger_up_if_you_are_trying_to_go_to_the_bathroom,
+    rude_to_wake_walk = is_itrude_to_wake_a_passenger_up_if_you_are_trying_to_walk_around,
+    rude_bring_baby = in_general_is_itrude_to_bring_a_baby_on_a_plane,
+    rude_bring_unruly_kids = in_general_is_it_rude_to_knowingly_bring_unruly_children_on_a_plane,
+    used_electronics_against_rule = have_you_ever_used_personal_electronics_during_take_off_or_landing_in_violation_of_a_flight_attendants_direction,
+    smoked_on_plane = have_you_ever_smoked_a_cigarette_in_an_airplane_bathroom_when_it_was_against_the_rules,
+    gender = gender,
+    age = age,
+    household_income = household_income,
+    education = education,
+    census_region = location_census_region
+  )
+skim_without_charts(flying_etiquette_survey)
+use_data(flying_etiquette_survey, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/masculinity-survey/masculinity-survey.csv"
+raw <- read_csv(url, col_names = FALSE, trim_ws = FALSE)
+
+
+
+# ------------------------------------------------------------------
+# 2.  Identify the two header rows and build real column names
+#     – col 1 is blank in row-2, so we patch it manually.
+# ------------------------------------------------------------------
+hdr1 <- raw[1, ] |> unlist(use.names = FALSE)
+hdr2 <- raw[2, ] |> unlist(use.names = FALSE)
+
+hdr1[1] <- "question"           # first col will hold the question blocks
+hdr1[2] <- "response"           # second row, first col ⇒ response text
+
+
+# Fill down missing values in hdr1 to associate sub-columns with their groups
+group <- hdr1
+group_filled <- zoo::na.locf(group)
+
+# Combine filled hdr1 with hdr2, unless hdr2 is NA — then just use hdr1
+nice_names <- ifelse(
+  is.na(hdr2),
+  group_filled,
+  paste(group_filled, hdr2, sep = "_")
+)
+
+clean_col_names <- nice_names |>
+  str_to_lower() |>
+  str_replace_all("[^a-z0-9]+", "_") |>
+  str_replace_all("_+", "_") |>
+  str_remove("^_") |>
+  str_remove("_$")
+
+
+raw <- raw[c(-1, -2), ]
+colnames(raw) <- clean_col_names
+masculinity_survey_summary <- raw |> 
+    fill(question, .direction = "down") |> 
+    filter(!if_all(-question, is.na)) |> 
+    rename_with(
+        ~ paste0(., "_percent"),
+        .cols = -c(question, response)
+    ) |> 
+   mutate(across(
+    ends_with("_percent"),
+    ~ parse_number(gsub("%", "", .)) 
+  ))
+
+skim_without_charts(masculinity_survey_summary)
+use_data(masculinity_survey_summary, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/religion-survey/religion-survey-results.csv"
+religion_survey <- read_csv(url)
+religion_survey
+```
+
+
+```{r}
+
+# Manually rename columns for clarity
+colnames(religion_survey) <- c(
+  "present_religion",
+  "religion_written_response",
+  "evangelical_identity",
+  "attend_services",
+  "pray_visible_motion_frequency",
+  "pray_with_object_frequency",
+  "pray_before_meals_frequency",
+  "tell_someone_praying_frequency",
+  "offer_to_pray_with_someone_frequency",
+  "bring_up_religion_frequency",
+  "ask_about_others_religion_frequency",
+  "decline_food_for_religion_frequency",
+  "wear_religious_items_frequency",
+  "public_religious_event_frequency",
+  "comfort_pray_visible_motion",
+  "comfort_pray_with_object",
+  "comfort_pray_before_meals",
+  "comfort_tell_someone_praying",
+  "comfort_offer_to_pray_with_someone",
+  "comfort_bring_up_religion",
+  "comfort_ask_about_others_religion",
+  "comfort_decline_food_for_religion",
+  "comfort_wear_religious_items",
+  "comfort_public_religious_event",
+  "outsider_comfort_seeing_pray_visible_motion",
+  "outsider_comfort_seeing_pray_with_object",
+  "outsider_comfort_seeing_pray_before_meals",
+  "outsider_comfort_seeing_tell_someone_praying",
+  "outsider_comfort_seeing_offer_to_pray",
+  "outsider_comfort_seeing_bring_up_religion",
+  "outsider_comfort_seeing_ask_about_religion",
+  "outsider_comfort_seeing_decline_food",
+  "outsider_comfort_seeing_wear_items",
+  "outsider_comfort_seeing_public_religious_event",
+  "comfort_seeing_other_pray_visible_motion",
+  "comfort_seeing_other_pray_with_object",
+  "comfort_seeing_other_pray_before_meals",
+  "comfort_seeing_other_tell_someone_praying",
+  "comfort_seeing_other_offer_to_pray",
+  "comfort_seeing_other_bring_up_religion",
+  "comfort_seeing_other_ask_about_religion",
+  "comfort_seeing_other_decline_food",
+  "comfort_seeing_other_wear_items",
+  "comfort_seeing_other_public_religious_event",
+  "age",
+  "gender",
+  "household_income",
+  "us_region"
+)
+religion_survey <- religion_survey[-1, ]
+use_data(religion_survey, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/avengers/avengers.csv"
+avengers <- read_csv(url) |> clean_names()
+skim_without_charts(avengers)
+use_data(avengers, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/bob-ross/elements-by-episode.csv"
+bob_ross_paintings <- read_csv(url) |> clean_names()
+skim_without_charts(bob_ross_paintings)
+use_data(bob_ross_paintings, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/candy-power-ranking/candy-data.csv"
+candy_power_ranking <- read_csv(url) |> clean_names()
+skim_without_charts(candy_power_ranking)
+use_data(candy_power_ranking)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv"
+thanksgiving_survey_2015 <- read_csv(url) |> clean_names()
+skim_without_charts(thanksgiving_survey_2015)
+```
+
+```{r}
+thanksgiving_clean_names <- c(
+  "respondent_id",
+  "celebrates_thanksgiving",
+  "main_dish",
+  "main_dish_other",
+  "main_dish_cooked",
+  "main_dish_cooked_other",
+  "stuffing_type",
+  "stuffing_type_other",
+  "cranberry_sauce_type",
+  "cranberry_sauce_other",
+  "has_gravy",
+  "side_brussel_sprouts",
+  "side_carrots",
+  "side_cauliflower",
+  "side_corn",
+  "side_cornbread",
+  "side_fruit_salad",
+  "side_green_beans",
+  "side_mac_cheese",
+  "side_mashed_potatoes",
+  "side_rolls_biscuits",
+  "side_squash",
+  "side_vegetable_salad",
+  "side_yams_sweet_potatoes",
+  "side_other_1",
+  "side_other_2",
+  "pie_apple",
+  "pie_buttermilk",
+  "pie_cherry",
+  "pie_chocolate",
+  "pie_coconut_cream",
+  "pie_key_lime",
+  "pie_peach",
+  "pie_pecan",
+  "pie_pumpkin",
+  "pie_sweet_potato",
+  "pie_none",
+  "pie_other_1",
+  "pie_other_2",
+  "dessert_apple_cobbler",
+  "dessert_blondies",
+  "dessert_brownies",
+  "dessert_carrot_cake",
+  "dessert_cheesecake",
+  "dessert_cookies",
+  "dessert_fudge",
+  "dessert_ice_cream",
+  "dessert_peach_cobbler",
+  "dessert_none",
+  "dessert_other_1",
+  "dessert_other_2",
+  "pray_timing",
+  "travel_distance",
+  "watches_macys_parade",
+  "kids_table_age_cutoff",
+  "meet_hometown_friends",
+  "attended_friendsgiving",
+  "shops_black_friday_thanksgiving",
+  "works_in_retail",
+  "works_black_friday",
+  "residence_type",
+  "age",
+  "gender",
+  "household_income",
+  "us_region"
+)
+colnames(thanksgiving_survey_2015) <- thanksgiving_clean_names
+skim_without_charts(thanksgiving_survey_2015)
+use_data(thanksgiving_survey_2015, overwrite = T)
+```
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/hip-hop-candidate-lyrics/genius_hip_hop_lyrics.csv"
+hip_hop_candidate_lyrics <- read_csv(url) |> clean_names()
+skim_without_charts(hip_hop_candidate_lyrics)
+use_data(hip_hop_candidate_lyrics, overwrite = T)
+```
+
+
+```{r}
+library(dplyr)
+library(janitor)
+library(readr)
+
+# Load data
+star_wars_raw <- read_csv("data-raw/StarWars.csv", locale = locale(encoding = "ISO-8859-1"))
+
+# Clean and rename columns
+star_wars_clean <- star_wars_raw |> 
+  clean_names() |> 
+  rename(
+    seen_any = have_you_seen_any_of_the_6_films_in_the_star_wars_franchise,
+    star_wars_fan = do_you_consider_yourself_to_be_a_fan_of_the_star_wars_film_franchise,
+
+    seen_ep1 = which_of_the_following_star_wars_films_have_you_seen_please_select_all_that_apply,
+    seen_ep2 = x5,
+    seen_ep3 = x6,
+    seen_ep4 = x7,
+    seen_ep5 = x8,
+    seen_ep6 = x9,
+
+  rank_ep1 = please_rank_the_star_wars_films_in_order_of_preference_with_1_being_your_favorite_film_in_the_franchise_and_6_being_your_least_favorite_film,
+    rank_ep2 = x11,
+    rank_ep3 = x12,
+    rank_ep4 = x13,
+    rank_ep5 = x14,
+    rank_ep6 = x15,
+
+    favor_han = please_state_whether_you_view_the_following_characters_favorably_unfavorably_or_are_unfamiliar_with_him_her,
+  favor_luke = x17,
+  favor_leia = x18,
+  favor_anakin = x19,
+  favor_obiwankenobi = x20,
+  favor_palpatine = x21,
+  favor_vader = x22,
+  favor_lando = x23,
+  favor_boba = x24,
+  favor_c3po = x25,
+  favor_r2d2 = x26,
+  favor_jarjar = x27,
+  favor_padme = x28,
+  favor_yoda = x29,
+
+    shot_first = which_character_shot_first,
+    know_expanded_universe = are_you_familiar_with_the_expanded_universe,
+    fan_expanded_universe = do_you_consider_yourself_to_be_a_fan_of_the_expanded_universe_ae,
+    fan_star_trek = do_you_consider_yourself_to_be_a_fan_of_the_star_trek_franchise,
+
+    gender = gender,
+    age = age,
+    household_income = household_income,
+    education = education,
+    region = location_census_region
+  )
+starwars_survey <- star_wars_clean[-1, ]
+skim_without_charts(starwars_survey)
+use_data(starwars_survey, overwrite = T)
+```
+
+
+```{r}
+library(dplyr)
+library(readr)
+library(janitor)
+
+
+marvel <- read_csv("data-raw/marvel-wikia-data.csv") |>
+  clean_names() |>
+  mutate(publisher = "Marvel")
+
+dc <- read_csv("data-raw/dc-wikia-data.csv") |>
+  clean_names() |>
+  mutate(publisher = "DC")
+
+# Combine
+comic_characters <- bind_rows(marvel, dc)
+skim_without_charts(comic_characters)
+use_data(comic_characters, overwrite = T)
+```
+
+
+```{r}
+library(dplyr)
+library(readr)
+library(janitor)
+
+# Load all three datasets
+next_bechdel_all_tests <- read_csv("data-raw/nextBechdel_allTests.csv") |> clean_names()
+next_bechdel_cast_gender  <- read_csv("data-raw/nextBechdel_castGender.csv") |> clean_names()
+next_bechdel_crew_gender  <- read_csv("data-raw/nextBechdel_crewGender.csv") |> clean_names()
+
+use_data(next_bechdel_all_tests, overwrite = T)
+use_data(next_bechdel_cast_gender, overwrite = T)
+use_data(next_bechdel_crew_gender, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/fight-songs/fight-songs.csv"
+fight_songs <- read_csv(url) |> clean_names()
+skim_without_charts(fight_songs)
+use_data(fight_songs, overwrite = T)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/foul-balls/foul-balls.csv"
+foul_balls <- read_csv(url) |> clean_names()
+skim_without_charts(foul_balls)
+use_data(foul_balls, overwrite = T)
+```
+
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/unisex-names/unisex_names_table.csv"
+unisex_names <- read_csv(url) |> clean_names()
+skim_without_charts(unisex_names)
+unisex_names <- unisex_names[, -1]
+use_data(unisex_names, overwrite = T)
+```
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/trump-lawsuits/trump-lawsuits.csv"
+trump_lawsuits <- read_csv(url) |> clean_names()
+skim_without_charts(trump_lawsuits)
+use_data(trump_lawsuits)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/alcohol-consumption/drinks.csv"
+alcohol_consumption <- read_csv(url) |> clean_names()
+skim_without_charts(alcohol_consumption)
+use_data(alcohol_consumption)
+```
+
+
+```{r}
+url <- "https://raw.githubusercontent.com/fivethirtyeight/data/refs/heads/master/bad-drivers/bad-drivers.csv"
+bad_drivers <- read_csv(url) |> clean_names()
+
+# Rename columns to match roxygen2 documentation
+colnames(bad_drivers) <- c(
+  "state",
+  "num_drivers",         # Number of drivers involved in fatal collisions per billion miles
+  "perc_speeding",       # Percentage who were speeding
+  "perc_alcohol",        # Percentage who were alcohol-impaired
+  "perc_not_distracted", # Percentage who were not distracted
+  "perc_no_previous",    # Percentage with no prior accidents
+  "insurance_premiums",  # Car insurance premiums ($)
+  "insurance_losses"     # Insurance losses per insured driver ($)
+)
+skim_without_charts(bad_drivers)
+use_data(bad_drivers, overwrite = T)
+```
+
+```{r}
+# Load both datasets
+cdc <- read.csv("data-raw/US_births_1994-2003_CDC_NCHS.csv")
+ssa <- read.csv("data-raw/US_births_2000-2014_SSA.csv")
+
+# Filter CDC to exclude overlapping years (2000–2003)
+cdc_filtered <- subset(cdc, !(year %in% 2000:2003))
+
+# Combine datasets
+us_births <- rbind(cdc_filtered, ssa)
+
+# Optional: sort by year, month, date
+us_births <- us_births[order(us_births$year, us_births$month, us_births$date_of_month), ]
+
+# Preview
+head(us_births)
+use_data(us_births, overwrite = T)
+```
+
+```{r}
+nutrition_studies_subset <- read_csv("data-raw/nutrition_studies_teaching_subset.csv") |> clean_names()
+skim_without_charts(nutrition_studies_subset) 
+use_data(nutrition_studies_subset, overwrite = T)
+```
+
+```{r}
+raw <- read_csv("data-raw/sleeping-alone-data.csv", locale = locale(encoding = "ISO-8859-1")) |> clean_names()
+raw <- raw[-1, ]
+sleeping_alone <- raw |> 
+  rename(
+    relationship_status = which_of_the_following_best_describes_your_current_relationship_status,
+    relationship_duration = how_long_have_you_been_in_your_current_relationship_if_you_are_not_currently_in_a_relationship_please_answer_according_to_your_last_relationship,
+    frequency_sleep_apart = when_both_you_and_your_partner_are_at_home_how_often_do_you_sleep_in_separate_beds,
+    where_you_sleep = when_youre_not_sleeping_in_the_same_bed_as_your_partner_where_do_you_typically_sleep,
+    where_you_sleep_other = x7,
+    where_partner_sleeps = when_youre_not_sleeping_in_the_same_bed_where_does_your_partner_typically_sleep,
+    where_partner_sleeps_other = x9,
+    reason_snores = what_are_the_reasons_that_you_sleep_in_separate_beds_please_select_all_that_apply,
+    reason_bathroom_trips = x11,
+    reason_sick = x12,
+    reason_not_intimate = x13,
+    reason_different_temperatures = x14,
+    reason_argument = x15,
+    reason_not_enough_space = x16,
+    reason_no_cover_sharing = x17,
+    reason_childcare = x18,
+    reason_different_schedules = x19,
+    reason_other = x20,
+    first_time_slept_apart = when_was_the_first_time_you_slept_in_separate_beds,
+    agree_sleep_separate_helps_relationship = to_what_extent_do_you_agree_with_the_following_statement_sleeping_in_separate_beds_helps_us_to_stay_together,
+    agree_sleep_better_apart = to_what_extent_do_you_agree_with_the_following_statement_we_sleep_better_when_we_sleep_in_separate_beds,
+    agree_sex_life_better = to_what_extent_do_you_agree_with_the_following_statement_e_our_sex_life_has_improved_as_a_result_of_sleeping_in_separate_beds_e,
+    occupation = which_of_the_following_best_describes_your_current_occupation,
+    occupation_other = x26
+  )
+skim_without_charts(sleeping_alone)
+use_data(sleeping_alone, overwrite = T)
+```
+
+
+```{r}
+surnames <- read_csv("data-raw/surnames.csv") |> 
+  clean_names()
+skim_without_charts(surnames)
+use_data(surnames, overwrite = TRUE)
+```
+
+```{r}
+state_pop <- read_csv("data-raw/state-pop.csv") |> 
+  clean_names()
+skim_without_charts(state_pop)
+use_data(state_pop, overwrite = TRUE)
+```
+
+```{r}
+name_combinations_df <- read_csv("data-raw/independent-name-combinations-by-pop.csv")
+name_combinations <- as.matrix(name_combinations_df[, -1])
+rownames(name_combinations) <- name_combinations_df[[1]]
+
+dim(name_combinations)
+name_combinations[1:5, 1:5] 
+
+use_data(name_combinations, overwrite = TRUE)
+```
+
+
+```{r}
+marriage_all <- read_csv("data-raw/both_sexes.csv") |>
+  select(-date) |> 
+  pivot_longer(
+    -year,
+    names_to   = c("group","age_band"),
+    names_sep  = "_(?=[^_]+$)"
+  ) |> 
+  mutate(
+    age_band = str_replace(age_band, "(\\d{2})(\\d{2})", "\\1-\\2"),
+    sex = "all"
+  )
+
+men <- read_csv("data-raw/men.csv") |>
+  select(-date) |> 
+  pivot_longer(
+    -year,
+    names_to   = c("group","age_band"),
+    names_sep  = "_(?=[^_]+$)"
+  ) |> 
+  mutate(
+    age_band = str_replace(age_band, "(\\d{2})(\\d{2})", "\\1-\\2"),
+    sex = "male"
+  )
+
+women <- read_csv("data-raw/women.csv") |>
+  select(-date) |> 
+  pivot_longer(
+    -year,
+    names_to   = c("group","age_band"),
+    names_sep  = "_(?=[^_]+$)"
+  ) |> 
+  mutate(
+    age_band = str_replace(age_band, "(\\d{2})(\\d{2})", "\\1-\\2"),
+    sex = "female"
+  )
+
+divorce <- read_csv("data-raw/divorce.csv") |>
+  select(-date) |> 
+  pivot_longer(
+    -year,
+    names_to   = c("group","age_band"),
+    names_sep  = "_(?=[^_]+$)"
+  ) |> 
+  mutate(
+    age_band = str_replace(age_band, "(\\d{2})(\\d{2})", "\\1-\\2"),
+    metric = "currently_divorced",
+    sex = "all"
+  )
+
+marriage_never <- bind_rows(marriage_all, men, women) |> 
+  mutate(metric = "never_married")
+
+marriage <- bind_rows(marriage_never, divorce) |> rename(share = value)
+marriage
+use_data(marriage, overwrite = TRUE)
+```
+
+
+```{r}
+
+
+```
+
+```{r}
+eu_terrorism_fatalities_by_year <- read_csv("data-raw/eu_terrorism_fatalities_by_year.csv") |> 
+  rename(year = iyear)
+eu_terrorism_fatalities_by_country <- read_csv("data-raw/eu_terrorism_fatalities_by_country.csv") |> 
+  rename(year = iyear)
+
+use_data(eu_terrorism_fatalities_by_year, overwrite = TRUE)
+use_data(eu_terrorism_fatalities_by_country, overwrite = TRUE)
+
+```
+
+```{r}
+urbanization_state <- read_csv("data-raw/urbanization-state.csv")
+urbanization_census_tract <- read_csv("data-raw/urbanization-census-tract.csv")
+
+
+use_data(urbanization_state, overwrite = TRUE)
+use_data(urbanization_census_tract, overwrite = TRUE)
+```
+
+```{r}
+urbanization_state
+```
+
+```{r}
+library(tidyverse)
+library(macssdata)
+```
+
+
+```{r}
+airline_safety |> view()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
